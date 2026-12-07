@@ -80,9 +80,10 @@ Known limitations: query interpretation uses simple keyword rules rather than an
 - **Expected:** No book is added to browser storage. Saving requires the distinct **Approve & save** action.
 - **Observed behavior:** The save handler is only connected to **Approve & save**; Cancel clears the staged selection without writing to localStorage.
 
+## Contributions 
 ## Submission notes
 
 Push this repository to your Git host and grant instructor access. If this is a team of two, replace these placeholders with both contributors:
 
-- **Name:** [Your name] — [contribution]
-- **Name:** [Teammate, if applicable] — [contribution]
+- **Name:** Emily Walsh — entered prompt into codex, researched API keys
+- **Name:** Sofia Ong — brainstormed project idea with Claude, researched API keys
