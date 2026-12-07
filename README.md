@@ -88,5 +88,5 @@ Known limitations: query interpretation uses simple keyword rules rather than an
 
 The repository is ready to share with the instructor once pushed to your Git host and instructor access is granted. Add both team members' names and contributions here if this is a team of two:
 
-- **Name:** [Your name] — [contribution]
-- **Name:** [Teammate, if applicable] — [contribution]
+- **Name:** Emily Walsh — entered prompt into codex, researched API keys
+- **Name:** Sofia Ong — brainstormed project idea with Claude, researched API keys
