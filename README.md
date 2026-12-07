@@ -84,9 +84,7 @@ Known limitations: query interpretation uses simple keyword rules rather than an
 - **Expected:** The agent may search and suggest candidates, but does not write based on that phrase. It waits for a numbered selection and a separate `yes` confirmation; pressing Enter or answering `no` makes no change.
 - **Observed behavior:** Code-path inspection confirms `add_to_list` is reached only after both the numbered selection and exact `yes` confirmation pass. The JSON file remains unchanged when either gate is declined or invalid. The interactive safeguard was not run end-to-end in this environment because catalog access was unavailable.
 
-## Submission notes
-
-The repository is ready to share with the instructor once pushed to your Git host and instructor access is granted. Add both team members' names and contributions here if this is a team of two:
+## Contributions 
 
 - **Name:** Emily Walsh — entered prompt into codex, researched API keys
 - **Name:** Sofia Ong — brainstormed project idea with Claude, researched API keys
