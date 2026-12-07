@@ -1,0 +1,92 @@
+'use client';
+
+import { FormEvent, useEffect, useRef, useState } from 'react';
+
+type Book = { key: string; title: string; author: string; year?: number; subjects: string[]; pages?: number };
+type Message = { role: 'user' | 'assistant'; content: string; books?: Book[]; toolLog?: string[]; taste?: string };
+const STORAGE_KEY = 'pageturn-reading-list-v1';
+const prompts = ['Recommend two short mystery novels I haven’t read', 'I liked Project Hail Mary. Something shorter and funnier?', 'Find me a cozy fantasy book'];
+
+export default function Home() {
+  const [draft, setDraft] = useState('');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [readingList, setReadingList] = useState<Book[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [showList, setShowList] = useState(false);
+  const [pending, setPending] = useState<Book[]>([]);
+  const [approvalOpen, setApprovalOpen] = useState(false);
+  const feedRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (Array.isArray(parsed)) setReadingList(parsed.filter((b): b is Book => b && typeof b === 'object' && typeof b.key === 'string' && typeof b.title === 'string' && typeof b.author === 'string' && Array.isArray(b.subjects)));
+        else localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch { localStorage.removeItem(STORAGE_KEY); }
+  }, []);
+  useEffect(() => { feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: 'smooth' }); }, [messages, loading]);
+
+  async function send(text = draft) {
+    const prompt = text.trim();
+    if (!prompt || loading) return;
+    setDraft('');
+    setMessages((old) => [...old, { role: 'user', content: prompt }]);
+    setLoading(true);
+    try {
+      const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, readingList }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'Search failed. Please try again.');
+      const books: Book[] = result.books ?? [];
+      setMessages((old) => [...old, { role: 'assistant', content: books.length ? `I used your ${result.taste} preferences and found ${books.length} possible reads. Pick any you want to save; nothing is added until you approve it.` : 'I couldn’t find new matches this time. Try another genre, mood, or book you enjoyed.', books, toolLog: result.toolLog, taste: result.taste }]);
+    } catch (error) {
+      setMessages((old) => [...old, { role: 'assistant', content: error instanceof Error ? error.message : 'The catalog is unavailable right now.' }]);
+    } finally { setLoading(false); }
+  }
+
+  function togglePending(book: Book) {
+    setPending((old) => old.some((b) => b.key === book.key) ? old.filter((b) => b.key !== book.key) : [...old, book]);
+  }
+  function saveApproved() {
+    const existing = new Set(readingList.map((b) => b.key));
+    const updated = [...readingList, ...pending.filter((b) => !existing.has(b.key))];
+    setReadingList(updated);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    setPending([]);
+    setApprovalOpen(false);
+    setMessages((old) => [...old, { role: 'assistant', content: `Approved. Added ${updated.length - readingList.length} book${updated.length - readingList.length === 1 ? '' : 's'} to your reading list.` }]);
+  }
+  function removeBook(key: string) {
+    const updated = readingList.filter((b) => b.key !== key);
+    setReadingList(updated);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  }
+  function onSubmit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void send(); }
+
+  return <main className="shell"><section className="app" aria-label="PageTurn book recommendation chat">
+    <header className="topbar">
+      <div className="brand"><div className="logo" aria-hidden="true">📚</div><div><h1>PageTurn</h1><p>Your next favorite is out there.</p></div></div>
+      <div className="top-actions"><button className="list-count" onClick={() => setShowList(true)}>My list · {readingList.length}</button><button className="new-chat" onClick={() => { setMessages([]); setPending([]); setApprovalOpen(false); }}>New chat</button></div>
+    </header>
+    <div className="main"><div className="feed" ref={feedRef}>
+      {messages.length === 0 && <div className="welcome"><div className="welcome-art">☕</div><h2>What are you in the mood to read?</h2><p>Tell me what you’ve loved, what you’re craving, or how much time you have. I’ll find a few books to consider.</p><div className="chips">{prompts.map((p) => <button className="chip" key={p} onClick={() => void send(p)}>{p}</button>)}</div></div>}
+      {messages.map((message, index) => <article className={`message ${message.role}`} key={index}>
+        {message.role === 'assistant' && <div className="speaker">PAGETURN</div>}
+        <div>{message.content}</div>
+        {message.toolLog && <details className="tool-log"><summary>Agent activity · {message.toolLog.filter((x) => x.startsWith('search')).length} catalog searches</summary>{message.toolLog.join('\n')}</details>}
+        {!!message.books?.length && <><div className="book-grid">{message.books.map((book) => {
+          const saved = readingList.some((b) => b.key === book.key);
+          const selected = pending.some((b) => b.key === book.key);
+          return <div className="book" key={book.key}><h3 className="book-title">{book.title}</h3><p className="book-meta">{book.author}{book.year ? ` · ${book.year}` : ''}{book.pages ? ` · ${book.pages} pages` : ''}</p>{!!book.subjects.length && <div className="book-subject">{book.subjects.slice(0, 2).join(' · ')}</div>}<button className={`pick ${selected ? 'chosen' : ''}`} disabled={saved} onClick={() => togglePending(book)}>{saved ? 'On your list' : selected ? 'Selected ✓' : '＋ Select'}</button></div>;
+        })}</div>{pending.length > 0 && <div className="proposal"><span>{pending.length} selected · review before saving</span><button onClick={() => setApprovalOpen(true)}>Review & approve</button></div>}</>}
+      </article>)}
+      {loading && <div className="message assistant"><div className="speaker">PAGETURN</div><div className="loading-dots">Searching the catalog<span> · · ·</span></div></div>}
+      <div />
+    </div><div className="composer-wrap"><form className="composer" onSubmit={onSubmit}><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Describe the book you’re looking for…" aria-label="Your book request" maxLength={500} /><button className="send" type="submit" disabled={!draft.trim() || loading} aria-label="Send message">↑</button></form><p className="fineprint">Suggestions come from Open Library · You approve every addition</p></div></div>
+  </section>
+  {showList && <div className="list-panel" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowList(false); }}><section className="list-card"><div className="list-heading"><h2>Your reading list</h2><button className="close" onClick={() => setShowList(false)} aria-label="Close">×</button></div>{readingList.length ? readingList.map((book) => <div className="list-item" key={book.key}><div><strong>{book.title}</strong><small>{book.author}</small></div><button className="remove" onClick={() => removeBook(book.key)}>Remove</button></div>) : <div className="empty-list">Your list is waiting for its first book.</div>}</section></div>}
+  {approvalOpen && pending.length > 0 && <div className="approval-backdrop"><section className="approval-card" role="dialog" aria-modal="true" aria-labelledby="approval-title"><div className="approval-icon">✓</div><h2 id="approval-title">Add these to your list?</h2><p>You selected {pending.length} {pending.length === 1 ? 'book' : 'books'}. Nothing is saved until you approve.</p><ul>{pending.map((b) => <li key={b.key}>{b.title} <span>by {b.author}</span></li>)}</ul><div className="approval-actions"><button className="cancel" onClick={() => { setPending([]); setApprovalOpen(false); }}>Cancel</button><button className="primary" onClick={saveApproved}>Approve & save</button></div></section></div>}
+  </main>;
+}

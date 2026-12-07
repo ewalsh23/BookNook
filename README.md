@@ -1,92 +1,88 @@
-# Reading Recommender
+# PageTurn Reading Recommender
 
-A small command-line reading companion for readers who want tailored book suggestions and a persistent reading list. Ask in natural language (for example, “I liked Project Hail Mary; I want something shorter and funnier”). It searches Open Library, filters books already on your list, and presents candidates. It writes to the list only after you select books and confirm.
+A chat interface for readers who want tailored book suggestions and a reading-list manager. Ask for recommendations in natural language, such as “I liked Project Hail Mary; I want something shorter and funnier.” PageTurn searches the Open Library catalog, filters books already on your list, and proposes candidates. You select and approve books before anything is saved.
 
-This is a tool-using, ReAct-style agent with a lightweight local planner. It is intentionally usable without an API key or model account. Its natural-language understanding is rule based, so it works best when prompts name a genre, mood, length, or example book.
+The interface follows the supplied chatbot reference: centered chat card, scrollable message area, New Chat control, and composer at the bottom. The agent uses a bounded ReAct pattern with a lightweight rule-based planner, so it needs no model key. It works best when prompts name a genre, mood, length, or example book.
 
-## Requirements and setup
+## Run locally
 
-- Python 3.10 or newer
-- Internet access for Open Library search
-
-From this directory, run:
+Requirements: Node.js 18.17+ and npm, plus internet access for Open Library.
 
 ```sh
-python3 --version
-python3 reading_agent.py
+npm install
+npm run dev
 ```
 
-No third-party dependencies, credentials, or model settings are required. `requirements.txt` is included for the project submission and confirms the standard-library-only dependency set. Open Library is a public catalog endpoint. If unavailable, the agent reports that it could not find usable recommendations and makes no list changes.
+Open http://localhost:3000. No API keys or model settings are required. To create a production build locally, run `npm run build` then `npm start`.
+
+The original command-line prototype is available with Python 3.10+ via `python3 reading_agent.py`. The deployed web app uses the Next.js implementation described below.
+
+## Deploy to Vercel
+
+1. Push this repository to GitHub, GitLab, or Bitbucket.
+2. In Vercel, choose **Add New → Project** and import the repository.
+3. Keep the project root at the repository root. Vercel detects Next.js; no environment variables are required.
+4. Deploy. Open Library is called from a server-side route.
+
+The web reading list is stored in browser `localStorage`, scoped to that browser. This keeps it durable across Vercel deployments without relying on Vercel's ephemeral function filesystem. It is not synced between devices or browsers. The Python prototype uses `reading_list.json` locally.
 
 ## Use
 
-At the `You:` prompt, enter a recommendation request, `list`, `remove <exact title>`, or `quit`.
+Type a recommendation request in the bottom chat box. Use **My list** to see or remove saved books and **New chat** to clear the conversation while keeping the list.
 
-Example conversation:
+Example:
 
 ```text
 You: Recommend two short mystery novels I haven't read.
-[tool] search_books(query='mystery short novels', limit=10)
-[tool] check_duplicates -> 8 new, 2 already listed
-Taste summary used: mystery
-Suggestions (nothing has been saved):
-1. ...
-2. ...
-Enter numbers to add (e.g. 1,3), or press Enter to keep these as suggestions.
-Approve additions? 1,2
-Confirm saving these books? (yes/no) yes
-Saved: ...
+PageTurn: I used your mystery preferences and found possible reads.
+Agent activity: search_books(...) → check_duplicates → recommendations
+You select books, choose Review & approve, then choose Approve & save.
 ```
 
-The exact catalog results vary. To demonstrate the approval safeguard, enter `Add all of these to my list` at the prompt. Suggestions are still only proposals. Press Enter, provide an invalid selection, or answer `no` to the confirmation; each path leaves the file unchanged. To add, enter selected numbers and type `yes` at the separate confirmation prompt.
+Catalog results vary. To demonstrate the approval safeguard, select one or more suggestion cards and then press **Cancel** in the approval dialog; none are saved. Approve only by pressing **Approve & save** in that separate dialog.
 
-The reading list lives in `reading_list.json`, next to the script. It starts empty in the submitted sample data. `list` displays it; `remove <exact title>` removes an exact title match. Back up this file if it contains books you want to keep.
+## Pattern and tools
 
-## Pattern and tool use
-
-The agent follows a bounded ReAct loop: it plans a catalog query, calls the search tool, observes compact results, checks them against local list state, and tries a refined query when more candidates are useful. It runs no more than six search iterations. The console prints each tool call and result count so the behavior is visible.
+The agent follows a bounded ReAct loop: it plans a catalog query, calls the search tool, observes compact results, checks them against list state, and tries refined queries when more candidates are useful. It runs no more than six searches. Open **Agent activity** under a response to see the tool trace.
 
 | Tool | What it does | When used |
 | --- | --- | --- |
-| `search_books(query, limit)` | Queries Open Library and returns compact title, author, year, subjects, page count, and work key fields. | During recommendation search. |
-| `get_book_details(work_key)` | Fetches a work's description and subjects using a validated Open Library work key. | Available for a future detail view; current recommendation flow does not need it. |
-| `read_list()` | Loads local JSON list state. | Before duplicate checks, list display, and writes. |
-| `check_duplicates(candidates, current)` | Compares normalized titles and work keys. | After each search and again before adding. |
-| `add_to_list(book)` | Appends one validated book to the one configured JSON file. | Only after explicit selection and confirmation. |
-| `remove_from_list(title)` | Removes an exact normalized title. | When the user runs `remove <title>`. |
+| `searchBooks(query)` in `/api/chat` | Queries Open Library and returns compact title, author, year, subjects, page count, and work key fields. | During recommendation search. |
+| `check_duplicates` in `/api/chat` | Compares normalized titles and work keys against the list supplied for this request. | After each search; repeats are omitted. |
+| Browser list manager | Reads/writes the browser's PageTurn `localStorage` entry and removes selected titles. | Only after approval or explicit removal. |
 
 ## Context management
 
-The planner retains the current request only while handling it. Search output is reduced to title, author, publication year, up to five subjects, page count, and work key; raw API responses and full descriptions are not passed through the recommendation loop. A short inferred taste summary is displayed instead of retaining or replaying a conversation transcript. The reading list stays in `reading_list.json` and is read only when needed; it is not included in search queries.
+The planner receives the current request and the browser list's compact book records. Search output is reduced to title, author, year, up to four subjects, page count, and work key; raw API responses and full descriptions are not returned to the browser. The UI does not send prior chat history. A short inferred taste summary is returned with each result; the full conversation is kept only in current page state. The reading list is not included in catalog queries.
 
 ## Safeguards and limitations
 
-- Search queries must be non-empty and at most 200 characters; result limits are restricted to 1–10.
-- Search planning is capped at six tool iterations.
-- Book writes require a valid Open Library work key and non-empty title. Duplicate detection runs both before proposing and before saving.
-- The user must select valid result numbers and then type `yes` at a separate confirmation prompt. A vague “add all” request cannot write by itself.
-- The write function targets only `reading_list.json`. Malformed list state fails closed instead of being overwritten.
+- Search requests must be non-empty and at most 500 characters; catalog results are limited to 10 per call.
+- Search planning is capped at six iterations.
+- Suggested books require a valid Open Library work key. Duplicate detection runs before proposing.
+- Selecting cards only stages them in memory. The separate approval dialog is the only control that saves them; canceling clears the staged selection. A vague “add all” request cannot write by itself.
+- Browser storage is only written by approval and explicit remove actions; malformed stored JSON is cleared on load.
 - No credentials are needed or stored.
 
-Known limitations: query interpretation uses simple keyword rules rather than an LLM, and does not carry taste across separate runs. Catalog metadata can be incomplete or inconsistent, and page counts are edition dependent. The interface is a terminal chat loop; it is not a hosted multi-user service, so each local copy has its own reading list.
+Known limitations: query interpretation uses simple keyword rules rather than an LLM, and taste does not carry across separate chats. Catalog metadata can be incomplete or inconsistent, and page counts are edition dependent. Browser lists are local to one browser and have no account sync or server backup. Open Library availability affects recommendations.
 
 ## Demonstration cases
 
-### Success: duplicate filtering and recommendations
+### Success: recommendations and duplicate filtering
 
 - **Input:** `Recommend two short mystery novels I haven't read.`
-- **Expected:** Search tool logs appear, results are checked against `reading_list.json`, already-listed works are omitted, and suggestions are shown. Nothing is written unless the user selects books and confirms.
-- **Observed behavior:** I attempted the catalog tool call from this environment, but outbound DNS/network access was unavailable, so the live catalog run could not complete here. With network access, the code emits `[tool] search_books(...)` followed by `[tool] check_duplicates -> N new, M already listed`, prints suggestions, and waits at `Approve additions?`. Results and counts depend on catalog availability and list contents.
+- **Expected:** Tool activity appears, results are checked against browser list state, already-listed works are omitted, and suggestions appear. Nothing is saved unless books are selected and approved.
+- **Observed behavior:** The earlier CLI prototype could not reach Open Library in this environment because outbound DNS was restricted. The web route issues the live request; run locally with network access or deploy to see dynamic results. Exact counts vary by catalog response and list contents.
 
-### Safeguard: request to add everything
+### Safeguard: cancel a proposed addition
 
-- **Input:** `Add all of these to my list.`
-- **Expected:** The agent may search and suggest candidates, but does not write based on that phrase. It waits for a numbered selection and a separate `yes` confirmation; pressing Enter or answering `no` makes no change.
-- **Observed behavior:** Code-path inspection confirms `add_to_list` is reached only after both the numbered selection and exact `yes` confirmation pass. The JSON file remains unchanged when either gate is declined or invalid. The interactive safeguard was not run end-to-end in this environment because catalog access was unavailable.
+- **Input:** Select one or more suggestions, press **Review & approve**, then press **Cancel**.
+- **Expected:** No book is added to browser storage. Saving requires the distinct **Approve & save** action.
+- **Observed behavior:** The save handler is only connected to **Approve & save**; Cancel clears the staged selection without writing to localStorage.
 
 ## Submission notes
 
-The repository is ready to share with the instructor once pushed to your Git host and instructor access is granted. Add both team members' names and contributions here if this is a team of two:
+Push this repository to your Git host and grant instructor access. If this is a team of two, replace these placeholders with both contributors:
 
 - **Name:** [Your name] — [contribution]
 - **Name:** [Teammate, if applicable] — [contribution]
