@@ -2,13 +2,14 @@
   "name": "reading-recommender",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=20.9.0" },
+  "engines": { "node": "22.x" },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start"
   },
   "dependencies": {
+    "caniuse-lite": "1.0.30001832",
     "next": "^16.5.1",
     "react": "^19.2.3",
     "react-dom": "^19.2.3"
