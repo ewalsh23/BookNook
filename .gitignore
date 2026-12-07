@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Next.js build output and installed dependencies
+.next/
+node_modules/

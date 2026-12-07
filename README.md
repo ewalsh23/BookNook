@@ -6,7 +6,7 @@ The interface follows the supplied chatbot reference: centered chat card, scroll
 
 ## Run locally
 
-Requirements: Node.js 18.17+ and npm, plus internet access for Open Library.
+Requirements: Node.js 20.9+ and npm, plus internet access for Open Library.
 
 ```sh
 npm install
