@@ -4,7 +4,8 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 
 type Book = { key: string; title: string; author: string; year?: number; subjects: string[]; pages?: number };
 type Message = { role: 'user' | 'assistant'; content: string; books?: Book[]; toolLog?: string[]; taste?: string };
-const STORAGE_KEY = 'pageturn-reading-list-v1';
+const STORAGE_KEY = 'booknook-reading-list-v1';
+const LEGACY_STORAGE_KEY = 'pageturn-reading-list-v1';
 const prompts = ['Recommend two short mystery novels I haven’t read', 'I liked Project Hail Mary. Something shorter and funnier?', 'Find me a cozy fantasy book'];
 
 export default function Home() {
@@ -19,13 +20,20 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) setReadingList(parsed.filter((b): b is Book => b && typeof b === 'object' && typeof b.key === 'string' && typeof b.title === 'string' && typeof b.author === 'string' && Array.isArray(b.subjects)));
-        else localStorage.removeItem(STORAGE_KEY);
+        if (Array.isArray(parsed)) {
+          const books = parsed.filter((b): b is Book => b && typeof b === 'object' && typeof b.key === 'string' && typeof b.title === 'string' && typeof b.author === 'string' && Array.isArray(b.subjects));
+          setReadingList(books);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+          localStorage.removeItem(LEGACY_STORAGE_KEY);
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(LEGACY_STORAGE_KEY);
+        }
       }
-    } catch { localStorage.removeItem(STORAGE_KEY); }
+    } catch { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_STORAGE_KEY); }
   }, []);
   useEffect(() => { feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: 'smooth' }); }, [messages, loading]);
 
@@ -67,7 +75,7 @@ export default function Home() {
 
   return <main className="shell"><div className="page-backdrop" aria-hidden="true"><img src="/figma-bookscape.svg" alt="" /></div><section className="app" aria-label="BookNook book recommendation chat">
     <header className="topbar">
-      <div className="brand"><img className="wordmark" src="/pageturn-wordmark.svg" alt="BookNook" /><p>Your next favorite is out there.</p></div>
+      <div className="brand"><div className="wordmark-text">BookNook</div><p>Your next favorite is out there.</p></div>
       <div className="top-actions"><button className="list-count" onClick={() => setShowList(true)}>My list · {readingList.length}</button><button className="new-chat" onClick={() => { setMessages([]); setPending([]); setApprovalOpen(false); }}>New chat</button></div>
     </header>
     <div className="main"><div className="feed" ref={feedRef}>
