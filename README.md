@@ -1,6 +1,6 @@
-# PageTurn Reading Recommender
+# BookNook Reading Recommender
 
-A chat interface for readers who want tailored book suggestions and a reading-list manager. Ask for recommendations in natural language, such as “I liked Project Hail Mary; I want something shorter and funnier.” PageTurn searches the Open Library catalog, filters books already on your list, and proposes candidates. You select and approve books before anything is saved.
+A chat interface for readers who want tailored book suggestions and a reading-list manager. Ask for recommendations in natural language, such as “I liked Project Hail Mary; I want something shorter and funnier.” BookNook searches the Open Library catalog, filters books already on your list, and proposes candidates. You select and approve books before anything is saved.
 
 The interface follows the supplied chatbot reference: centered chat card, scrollable message area, New Chat control, and composer at the bottom. The agent uses a bounded ReAct pattern with a lightweight rule-based planner, so it needs no model key. It works best when prompts name a genre, mood, length, or example book.
 
@@ -34,7 +34,7 @@ Example:
 
 ```text
 You: Recommend two short mystery novels I haven't read.
-PageTurn: I used your mystery preferences and found possible reads.
+BookNook: I used your mystery preferences and found possible reads.
 Agent activity: search_books(...) → check_duplicates → recommendations
 You select books, choose Review & approve, then choose Approve & save.
 ```
@@ -49,7 +49,7 @@ The agent follows a bounded ReAct loop: it plans a catalog query, calls the sear
 | --- | --- | --- |
 | `searchBooks(query)` in `/api/chat` | Queries Open Library and returns compact title, author, year, subjects, page count, and work key fields. | During recommendation search. |
 | `check_duplicates` in `/api/chat` | Compares normalized titles and work keys against the list supplied for this request. | After each search; repeats are omitted. |
-| Browser list manager | Reads/writes the browser's PageTurn `localStorage` entry and removes selected titles. | Only after approval or explicit removal. |
+| Browser list manager | Reads/writes the browser's BookNook reading-list entry and removes selected titles. | Only after approval or explicit removal. |
 
 ## Context management
 

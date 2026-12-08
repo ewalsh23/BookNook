@@ -4,7 +4,8 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 
 type Book = { key: string; title: string; author: string; year?: number; subjects: string[]; pages?: number };
 type Message = { role: 'user' | 'assistant'; content: string; books?: Book[]; toolLog?: string[]; taste?: string };
-const STORAGE_KEY = 'pageturn-reading-list-v1';
+const STORAGE_KEY = 'booknook-reading-list-v1';
+const LEGACY_STORAGE_KEY = 'pageturn-reading-list-v1';
 const prompts = ['Recommend two short mystery novels I haven’t read', 'I liked Project Hail Mary. Something shorter and funnier?', 'Find me a cozy fantasy book'];
 
 export default function Home() {
@@ -19,13 +20,20 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) setReadingList(parsed.filter((b): b is Book => b && typeof b === 'object' && typeof b.key === 'string' && typeof b.title === 'string' && typeof b.author === 'string' && Array.isArray(b.subjects)));
-        else localStorage.removeItem(STORAGE_KEY);
+        if (Array.isArray(parsed)) {
+          const books = parsed.filter((b): b is Book => b && typeof b === 'object' && typeof b.key === 'string' && typeof b.title === 'string' && typeof b.author === 'string' && Array.isArray(b.subjects));
+          setReadingList(books);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+          localStorage.removeItem(LEGACY_STORAGE_KEY);
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(LEGACY_STORAGE_KEY);
+        }
       }
-    } catch { localStorage.removeItem(STORAGE_KEY); }
+    } catch { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_STORAGE_KEY); }
   }, []);
   useEffect(() => { feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: 'smooth' }); }, [messages, loading]);
 
@@ -65,15 +73,15 @@ export default function Home() {
   }
   function onSubmit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void send(); }
 
-  return <main className="shell"><div className="page-backdrop" aria-hidden="true"><img src="/figma-bookscape.svg" alt="" /></div><section className="app" aria-label="PageTurn book recommendation chat">
+  return <main className="shell"><div className="page-backdrop" aria-hidden="true"><img src="/figma-bookscape.svg" alt="" /></div><section className="app" aria-label="BookNook book recommendation chat">
     <header className="topbar">
-      <div className="brand"><img className="wordmark" src="/pageturn-wordmark.svg" alt="PageTurn" /><p>Your next favorite is out there.</p></div>
+      <div className="brand"><div className="wordmark-text">BookNook</div><p>Your next favorite is out there.</p></div>
       <div className="top-actions"><button className="list-count" onClick={() => setShowList(true)}>My list · {readingList.length}</button><button className="new-chat" onClick={() => { setMessages([]); setPending([]); setApprovalOpen(false); }}>New chat</button></div>
     </header>
     <div className="main"><div className="feed" ref={feedRef}>
       {messages.length === 0 && <div className="welcome"><div className="welcome-art" aria-hidden="true"><svg viewBox="0 0 72 54" fill="none"><path d="M36 13c-7-6-17-7-28-4v34c11-3 21-2 28 4m0-34c7-6 17-7 28-4v34c-11-3-21-2-28 4V13Z"/><path d="M13 17c6-1 12 0 17 2m-17 6c6-1 12 0 17 2m25-8c6-1 10-1 14 0m-14 6c6-1 10-1 14 0"/></svg></div><h2>What are you in the mood to read?</h2><p>Tell me what you’ve loved, what you’re craving, or how much time you have. I’ll find a few books to consider.</p><div className="chips">{prompts.map((p) => <button className="chip" key={p} onClick={() => void send(p)}>{p}</button>)}</div></div>}
       {messages.map((message, index) => <article className={`message ${message.role}${message.books?.length ? ' has-books' : ''}`} key={index}>
-        {message.role === 'assistant' && <div className="speaker">PAGETURN</div>}
+        {message.role === 'assistant' && <div className="speaker">BOOKNOOK</div>}
         <div>{message.content}</div>
         {message.toolLog && <details className="tool-log"><summary>Agent activity · {message.toolLog.filter((x) => x.startsWith('search')).length} catalog searches</summary>{message.toolLog.join('\n')}</details>}
         {!!message.books?.length && <><div className="book-grid">{message.books.map((book) => {
@@ -82,7 +90,7 @@ export default function Home() {
           return <div className="book" key={book.key}><h3 className="book-title">{book.title}</h3><p className="book-meta">{book.author}{book.year ? ` · ${book.year}` : ''}{book.pages ? ` · ${book.pages} pages` : ''}</p>{!!book.subjects.length && <div className="book-subject">{book.subjects.slice(0, 2).join(' · ')}</div>}<button className={`pick ${selected ? 'chosen' : ''}`} disabled={saved} onClick={() => togglePending(book)}>{saved ? 'On your list' : selected ? 'Selected ✓' : '＋ Select'}</button></div>;
         })}</div>{pending.length > 0 && <div className="proposal"><span>{pending.length} selected · review before saving</span><button onClick={() => setApprovalOpen(true)}>Review & approve</button></div>}</>}
       </article>)}
-      {loading && <div className="message assistant"><div className="speaker">PAGETURN</div><div className="loading-dots">Searching the catalog<span> · · ·</span></div></div>}
+      {loading && <div className="message assistant"><div className="speaker">BOOKNOOK</div><div className="loading-dots">Searching the catalog<span> · · ·</span></div></div>}
       <div />
     </div><div className="composer-wrap"><form className="composer" onSubmit={onSubmit}><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Describe the book you’re looking for…" aria-label="Your book request" maxLength={500} /><button className="send" type="submit" disabled={!draft.trim() || loading} aria-label="Send message">↑</button></form><p className="fineprint">Suggestions come from Open Library · You approve every addition</p></div></div>
   </section>
