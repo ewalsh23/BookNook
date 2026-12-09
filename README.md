@@ -1,6 +1,6 @@
-# BookNook Reading Recommender
+# Book Nook Reading Recommender
 
-A book recommender chat interface for readers who want specific book suggestions and a reading list they can manage right on the website. Ask for recommendations in natural language, such as “I liked Project Hail Mary; I want something shorter and funnier.” BookNook searches the Open Library catalog, filters books already on your list, and proposes candidates. You select and approve books before anything is saved.
+Book Nook is a book recommender agent for readers who want specific book suggestions and a reading list they can manage right on the website. We wanted more unique book recommendations as we continue to get the same popular book recommendations. With Book Nook, users ca ask for recommendations in the prompt box, such as “I liked Project Hail Mary; I want something shorter and funnier,” or use one of the suggested prompts. BookNook searches the Open Library catalog, filters books already on your list, and proposes candidates. You select and approve books before anything is saved.
 
 The interface follows the supplied chatbot reference: centered chat card, scrollable message area, New Chat control, and composer at the bottom. The agent uses a bounded ReAct pattern with a lightweight rule-based planner, so it needs no model key. It works best when prompts name a genre, mood, length, or example book.
 
