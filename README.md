@@ -42,11 +42,11 @@ Agent activity: search_books(...) → check_duplicates → recommendations
 You select books, choose Review & approve, then choose Approve & save.
 ```
 
-Catalog results vary. To demonstrate the approval safeguard, select one or more suggestion cards and then press **Cancel** in the approval dialog; none are saved. Approve only by pressing **Approve & save** in that separate dialog.
+Catalog results vary dependent on each time you click to generate new book recommendations. To see the approval safeguard, select one or more suggestion cards and then press **Cancel** in the approval dialog; none are saved. Approve only by pressing **Approve & save** in that separate dialog.
 
 ## Pattern and tools
 
-The agent follows a bounded ReAct loop: it plans a catalog query, calls the search tool, observes compact results, checks them against list state, and tries refined queries when more candidates are useful. It runs no more than six searches. Open **Agent activity** under a response to see the tool trace. We chose ReAct because book discovery is iterative: a first search often returns too many already-read or off-target titles, so the agent benefits from observing results and refining its query. Bounding it at six searches keeps responses fast and prevents runaway API calls.
+The agent follows a bounded ReAct loop. It starts by planning a catalog query, then calling the search tool, observes compact results, checks them against list state, and tries refined queries when more candidates are useful. It runs no more than six searches. Open **Agent activity** under a response to see the tool trace. We chose ReAct. This is because book discovery is iterative: a first search often returns too many already-read or off-target titles, so the agent benefits from observing results and refining its query. We also bounded it at six searches to keep responses fast and prevents runaway API calls.
 
 | Tool | What it does | When used |
 | --- | --- | --- |
