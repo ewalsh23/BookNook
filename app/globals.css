@@ -18,7 +18,7 @@ button, input { font:inherit; }
 .shell { position:relative; isolation:isolate; min-height:100dvh; padding:30px; display:flex; justify-content:center; align-items:center; overflow:hidden; background:var(--bg); }
 .page-backdrop { position:absolute; z-index:-1; inset:0; display:flex; justify-content:center; overflow:hidden; background:var(--bg); }
 .page-backdrop img { width:min(100%,1299px); height:100%; min-height:653px; object-fit:cover; object-position:center; }
-.app { position:relative; z-index:1; width:min(700px,100%); height:min(435px,calc(100dvh - 52px)); min-height:0; display:flex; flex-direction:column; overflow:hidden; background:transparent; }
+.app { position:relative; z-index:1; width:min(600px,100%); height:min(435px,calc(100dvh - 52px)); min-height:0; display:flex; flex-direction:column; overflow:hidden; background:transparent; }
 .topbar { position:relative; min-height:84px; display:flex; align-items:center; justify-content:flex-end; gap:12px; padding:8px 4px; border:0; background:transparent; }
 .brand { position:absolute; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; text-align:center; }
 .wordmark { display:block; width:205px; height:auto; }
@@ -28,7 +28,7 @@ button, input { font:inherit; }
 .list-count,.new-chat { min-height:36px; border:1px solid #d9d9d4; border-radius:999px; background:#fdfdfb; color:var(--darkerpink); padding:8px 13px; font-size:11px; cursor:pointer; transition:background .16s,border-color .16s,transform .16s; }
 .list-count:hover,.new-chat:hover { background:var(--lightpink); border-color:var(--lightpink); transform:translateY(-1px); }
 .main { flex:1; min-height:0; display:flex; flex-direction:column; }
-.feed { flex:1; overflow:auto; padding:10px 2px; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth; }
+.feed { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:10px 2px; display:flex; flex-direction:column !important; flex-wrap:nowrap !important; gap:12px; scroll-behavior:smooth; }
 .welcome { margin:auto; max-width:590px; text-align:center; padding:12px 0 18px; transform:translateY(12px); }
 .welcome-art { width:55px; height:48px; display:grid; place-items:center; margin:0 auto 10px; }
 .welcome-art svg { width:55px; stroke:var(--darkerpink); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
@@ -91,7 +91,9 @@ button, input { font:inherit; }
   .top-actions { gap:5px; }
   .list-count,.new-chat { min-height:33px; padding:7px 9px; font-size:10px; }
   .feed { padding:17px 15px; }
+  .book { min-width:0; }
   .book-grid { grid-template-columns:1fr; }
+  .book-title, .book-meta, .book-subject { overflow-wrap:anywhere; }
   .message { max-width:88%; }
   .message.has-books { width:94%; max-width:94%; }
   .composer-wrap { padding:10px 2px 12px; }
