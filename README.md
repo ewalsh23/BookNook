@@ -4,6 +4,10 @@ A book recommender chat interface for readers who want specific book suggestions
 
 The interface follows the supplied chatbot reference: centered chat card, scrollable message area, New Chat control, and composer at the bottom. The agent uses a bounded ReAct pattern with a lightweight rule-based planner, so it needs no model key. It works best when prompts name a genre, mood, length, or example book.
 
+
+# Project Write-Up
+
+
 ## Setup
 ### Run locally
 
@@ -18,20 +22,11 @@ Open http://localhost:3000. No API keys or model settings are required. To creat
 
 The original command-line prototype is available with Python 3.10+ via `python3 reading_agent.py`. The deployed web app uses the Next.js implementation described below.
 
-### Deploy to Vercel
-
-1. Push this repository to GitHub.
-2. In Vercel, choose **Add New → Project** and import the repository.
-3. Keep the project root at the repository root. Vercel detects Next.js; no environment variables are required.
-4. Deploy. Open Library is called from a server-side route.
-
-The web reading list is stored in browser `localStorage`, scoped to that browser. This keeps it durable across Vercel deployments without relying on Vercel's ephemeral function filesystem. It is not synced between devices or browsers. The Python prototype uses `reading_list.json` locally.
-
 ## Usage
 
 Type a recommendation request in the chat box. Click on **My list** to see or remove saved books and **New chat** to clear the conversation while keeping the list.
 
-Example:
+Example Inputs and Outputs:
 
 ```text
 You: Recommend two short mystery novels I haven't read.
@@ -67,7 +62,7 @@ The planner receives the current request and the browser list's compact book rec
 
 Known limitations: query interpretation uses simple keyword rules rather than an LLM, and taste does not carry across separate chats. Catalog metadata can be incomplete or inconsistent, and page counts are edition dependent. Browser lists are local to one browser and have no account sync or server backup. In the future, we could possibly connect it to a Goodreads shelf. Open Library availability affects recommendations.
 
-## Demonstration cases
+## Test cases
 
 ### Success: recommendations and duplicate filtering
 
