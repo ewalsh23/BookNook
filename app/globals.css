@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@300;400;500&display=swap');
 
-:root { --ink:s#2b2c2a; --muted:#777973; --line:#e2e2de; --olive:#6e716c; --paper:#fdfdfb; --blue-soft:#f0f0ed; --pink-soft:#f7f7f4; }
+:root { --ink:s#2b2c2a; --lightpink:#f8d7ea; --line:#e2e2de; --darkerpink:#efb8d8; --paper:#fdfdfb; --blue-soft:#f0f0ed; --pink-soft:#f7f7f4; }
 * { box-sizing:border-box; }
 html, body { min-height:100%; }
 body { margin:0; color:var(--ink); background:#f4f3f0; font-family:'Kiwi Maru',serif; }
@@ -23,7 +23,7 @@ button, input { font:inherit; }
 .welcome-art { width:55px; height:48px; display:grid; place-items:center; margin:0 auto 10px; }
 .welcome-art svg { width:55px; stroke:#858782; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .welcome h2 { font:500 clamp(25px,3.5vw,33px) 'Kiwi Maru',serif; letter-spacing:-.7px; margin:0 0 7px; }
-.welcome p { color:var(--muted); line-height:1.55; font-size:13px; margin:0 auto 17px; max-width:460px; }
+.welcome p { color:var(--lightpink); line-height:1.55; font-size:13px; margin:0 auto 17px; max-width:460px; }
 .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; }
 .chip { border:1px solid #deded9; background:#fdfdfb; border-radius:999px; padding:8px 11px; color:#5a5c57; font-size:10px; cursor:pointer; transition:background .15s,border-color .15s; }
 .chip:hover { border-color:#b9bab4; background:#f0f0ed; }
@@ -38,13 +38,13 @@ button, input { font:inherit; }
 .inline-recommendations { display:block; }
 .book { border:1px solid #e1e1dc; background:#fdfdfb; border-radius:13px; padding:10px 12px; }
 .book-title { font:500 13px 'Kiwi Maru',serif; letter-spacing:-.15px; margin:0 0 3px; }
-.book-meta { font-size:10px; color:var(--muted); margin:0; }
-.book-subject { font-size:9px; color:#73756f; margin-top:6px; }
+.book-meta { font-size:10px; color:var(--lightpink); margin:0; }
+.book-subject { font-size:9px; color:var(--lightpink); margin-top:6px; }
 .pick { margin-top:7px; border:1px solid #dcdcd7; border-radius:8px; background:#fff; color:#595b56; padding:6px 8px; font-size:10px; cursor:pointer; }
 .pick:hover,.pick.chosen { background:#ededeb; border-color:#bdbeb9; }
 .pick:disabled { color:#85877f; background:#f2f2ef; cursor:default; }
 .proposal { display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid #e2e2de; background:#f2f2ef; padding:9px 11px; border-radius:11px; margin-top:8px; font-size:10px; }
-.proposal button,.primary { border:0; border-radius:8px; background:var(--olive); color:white; padding:9px 12px; font-size:10px; font-weight:600; cursor:pointer; }
+.proposal button,.primary { border:0; border-radius:8px; background:var(--darkerpink); color:white; padding:9px 12px; font-size:10px; font-weight:600; cursor:pointer; }
 .composer-wrap { padding:8px 4px 5px; border:0; background:transparent; }
 .composer { display:flex; align-items:center; gap:9px; border:1px solid #d9d9d4; border-radius:14px; background:#fdfdfb; padding:5px 6px 5px 13px; transition:border-color .16s,box-shadow .16s; }
 .composer:focus-within { border-color:#a5a6a0; box-shadow:0 0 0 3px #e9e9e5; }
@@ -59,15 +59,15 @@ button, input { font:inherit; }
 .list-heading h2 { font:500 20px 'Kiwi Maru',serif; margin:0; }
 .close { border:0; background:#ededeb; width:31px; height:31px; border-radius:50%; font-size:18px; cursor:pointer; }
 .list-item { display:flex; justify-content:space-between; gap:10px; align-items:center; border-top:1px solid var(--line); padding:11px 0; }
-.list-item strong { font:500 13px 'Kiwi Maru',serif; }.list-item small { display:block; color:var(--muted); margin-top:3px; }
+.list-item strong { font:500 13px 'Kiwi Maru',serif; }.list-item small { display:block; color:var(--lightpink); margin-top:3px; }
 .remove { background:none; border:0; color:#777973; font-size:10px; cursor:pointer; }
-.empty-list { text-align:center; color:var(--muted); padding:25px 10px; font-size:12px; }
+.empty-list { text-align:center; color:var(--pink); padding:25px 10px; font-size:12px; }
 .loading-dots { font-size:12px; color:#777973; }.loading-dots span { animation:pulse 1.1s infinite alternate; } @keyframes pulse { to { opacity:.25; } }
 .approval-backdrop { position:fixed; inset:0; background:#696c6666; display:grid; place-items:center; padding:18px; z-index:5; }
 .approval-card { width:min(410px,100%); background:#fdfdfb; border:1px solid #e1e1dc; border-radius:20px; padding:23px; box-shadow:0 22px 80px #0004; }
 .approval-icon { width:35px; height:35px; display:grid; place-items:center; border-radius:12px; background:#ededeb; color:#686b65; font-weight:700; font-size:17px; }
-.approval-card h2 { font:500 21px 'Kiwi Maru',serif; margin:13px 0 5px; }.approval-card p { font-size:12px; line-height:1.5; color:var(--muted); margin:0 0 12px; }
-.approval-card ul { padding:0; list-style:none; margin:0 0 17px; }.approval-card li { font-size:12px; font-weight:600; border-top:1px solid var(--line); padding:8px 0; }.approval-card li span { font-weight:400; color:var(--muted); }
+.approval-card h2 { font:500 21px 'Kiwi Maru',serif; margin:13px 0 5px; }.approval-card p { font-size:12px; line-height:1.5; color:var(--lightpink); margin:0 0 12px; }
+.approval-card ul { padding:0; list-style:none; margin:0 0 17px; }.approval-card li { font-size:12px; font-weight:600; border-top:1px solid var(--line); padding:8px 0; }.approval-card li span { font-weight:400; color:var(--pink); }
 .approval-actions { display:flex; justify-content:flex-end; gap:8px; }.cancel { border:1px solid var(--line); background:white; border-radius:8px; padding:9px 12px; font-size:10px; cursor:pointer; }
 @media(max-width:680px) {
   .shell { padding:0; }
