@@ -47,7 +47,7 @@ export default function Home() {
       const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, readingList }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? 'Search failed. Please try again.');
-      const books: Book[] = result.books ?? [];
+      const books: Book[] = (result.books ?? []).slice(0, 4);
       setMessages((old) => [...old, { role: 'assistant', content: books.length ? `I used your ${result.taste} preferences and found ${books.length} possible reads. Pick any you want to save; nothing is added until you approve it.` : 'I couldn’t find new matches this time. Try another genre, mood, or book you enjoyed.', books, toolLog: result.toolLog, taste: result.taste }]);
     } catch (error) {
       setMessages((old) => [...old, { role: 'assistant', content: error instanceof Error ? error.message : 'The catalog is unavailable right now.' }]);
@@ -75,7 +75,7 @@ export default function Home() {
 
   return <main className="shell"><div className="page-backdrop" aria-hidden="true"><img src="/figma-bookscape.svg" alt="" /></div><section className="app" aria-label="BookNook book recommendation chat">
     <header className="topbar">
-      <div className="brand"><div className="wordmark-text">BookNook</div><p>Your next favorite is out there.</p></div>
+      <div className="brand"><img className="wordmark" src="/booknook-wordmark.svg" alt="BookNook" /><p>Your next favorite is out there.</p></div>
       <div className="top-actions"><button className="list-count" onClick={() => setShowList(true)}>My list · {readingList.length}</button><button className="new-chat" onClick={() => { setMessages([]); setPending([]); setApprovalOpen(false); }}>New chat</button></div>
     </header>
     <div className="main"><div className="feed" ref={feedRef}>
@@ -84,11 +84,11 @@ export default function Home() {
         {message.role === 'assistant' && <div className="speaker">BOOKNOOK</div>}
         <div>{message.content}</div>
         {message.toolLog && <details className="tool-log"><summary>Agent activity · {message.toolLog.filter((x) => x.startsWith('search')).length} catalog searches</summary>{message.toolLog.join('\n')}</details>}
-        {!!message.books?.length && <><div className="book-grid">{message.books.map((book) => {
+        {!!message.books?.length && <div className="inline-recommendations"><div className="book-grid">{message.books.map((book) => {
           const saved = readingList.some((b) => b.key === book.key);
           const selected = pending.some((b) => b.key === book.key);
           return <div className="book" key={book.key}><h3 className="book-title">{book.title}</h3><p className="book-meta">{book.author}{book.year ? ` · ${book.year}` : ''}{book.pages ? ` · ${book.pages} pages` : ''}</p>{!!book.subjects.length && <div className="book-subject">{book.subjects.slice(0, 2).join(' · ')}</div>}<button className={`pick ${selected ? 'chosen' : ''}`} disabled={saved} onClick={() => togglePending(book)}>{saved ? 'On your list' : selected ? 'Selected ✓' : '＋ Select'}</button></div>;
-        })}</div>{pending.length > 0 && <div className="proposal"><span>{pending.length} selected · review before saving</span><button onClick={() => setApprovalOpen(true)}>Review & approve</button></div>}</>}
+        })}</div>{pending.length > 0 && <div className="proposal"><span>{pending.length} selected · review before saving</span><button onClick={() => setApprovalOpen(true)}>Review & approve</button></div>}</div>}
       </article>)}
       {loading && <div className="message assistant"><div className="speaker">BOOKNOOK</div><div className="loading-dots">Searching the catalog<span> · · ·</span></div></div>}
       <div />
