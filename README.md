@@ -65,7 +65,7 @@ The planner receives the current request and the browser list's compact book rec
 - Browser storage is only written by approval and explicit remove actions; malformed stored JSON is cleared on load.
 - No credentials are needed or stored.
 
-Known limitations: query interpretation uses simple keyword rules rather than an LLM, and taste does not carry across separate chats. Catalog metadata can be incomplete or inconsistent, and page counts are edition dependent. Browser lists are local to one browser and have no account sync or server backup. Open Library availability affects recommendations.
+Known limitations: query interpretation uses simple keyword rules rather than an LLM, and taste does not carry across separate chats. Catalog metadata can be incomplete or inconsistent, and page counts are edition dependent. Browser lists are local to one browser and have no account sync or server backup. In the future, we could possibly connect it to a Goodreads shelf. Open Library availability affects recommendations.
 
 ## Demonstration cases
 
