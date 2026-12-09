@@ -16,14 +16,14 @@ button, input { font:inherit; }
 .top-actions { display:flex; align-items:center; gap:9px; }
 .top-actions { position:relative; }
 .list-count,.new-chat { min-height:36px; border:1px solid #d9d9d4; border-radius:999px; background:#fdfdfb; color:#565953; padding:8px 13px; font-size:11px; cursor:pointer; transition:background .16s,border-color .16s,transform .16s; }
-.list-count:hover,.new-chat:hover { background:#f0f0ed; border-color:#b8b9b4; transform:translateY(-1px); }
+.list-count:hover,.new-chat:hover { background:var(--lightpink); border-color:var(--lightpink); transform:translateY(-1px); }
 .main { flex:1; min-height:0; display:flex; flex-direction:column; }
 .feed { flex:1; overflow:auto; padding:10px 2px; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth; }
 .welcome { margin:auto; max-width:590px; text-align:center; padding:12px 0 18px; }
 .welcome-art { width:55px; height:48px; display:grid; place-items:center; margin:0 auto 10px; }
-.welcome-art svg { width:55px; stroke:#858782; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.welcome-art svg { width:55px; stroke:var(--darkerpink); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .welcome h2 { font:500 clamp(25px,3.5vw,33px) 'Kiwi Maru',serif; letter-spacing:-.7px; margin:0 0 7px; }
-.welcome p { color:var(--lightpink); line-height:1.55; font-size:13px; margin:0 auto 17px; max-width:460px; }
+.welcome p { color:var(--darkerpink); line-height:1.55; font-size:13px; margin:0 auto 17px; max-width:460px; }
 .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; }
 .chip { border:1px solid #deded9; background:#fdfdfb; border-radius:999px; padding:8px 11px; color:#5a5c57; font-size:10px; cursor:pointer; transition:background .15s,border-color .15s; }
 .chip:hover { border-color:#b9bab4; background:#f0f0ed; }
