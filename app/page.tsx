@@ -80,16 +80,15 @@ export default function Home() {
     </header>
     <div className="main"><div className="feed" ref={feedRef}>
       {messages.length === 0 && <div className="welcome"><div className="welcome-art" aria-hidden="true"><svg viewBox="0 0 72 54" fill="none"><path d="M36 13c-7-6-17-7-28-4v34c11-3 21-2 28 4m0-34c7-6 17-7 28-4v34c-11-3-21-2-28 4V13Z"/><path d="M13 17c6-1 12 0 17 2m-17 6c6-1 12 0 17 2m19-8c6-1 10-1 14 0m-14 6c6-1 10-1 14 0"/></svg></div><h2>What are you in the mood to read?</h2><p>Tell me what you’ve loved, what you’re craving, or how much time you have. I’ll find a few books to consider.</p><div className="chips">{prompts.map((p) => <button className="chip" key={p} onClick={() => void send(p)}>{p}</button>)}</div></div>}
-      {messages.map((message, index) => <article className={`message ${message.role}${message.books?.length ? ' has-books' : ''}`} key={index}>
+      {messages.map((message, index) => <div className="message-group" key={index}><article className={`message ${message.role}`}>
         {message.role === 'assistant' && <div className="speaker">BOOKNOOK</div>}
         <div>{message.content}</div>
         {message.toolLog && <details className="tool-log"><summary>Agent activity · {message.toolLog.filter((x) => x.startsWith('search')).length} catalog searches</summary>{message.toolLog.join('\n')}</details>}
-        {!!message.books?.length && <div className="inline-recommendations"><div className="book-grid">{message.books.map((book) => {
+      </article>{!!message.books?.length && <section className="recommendation-results" aria-label="Book recommendations"><div className="recommendation-heading">BOOKS TO CONSIDER</div><div className="book-grid">{message.books.map((book) => {
           const saved = readingList.some((b) => b.key === book.key);
           const selected = pending.some((b) => b.key === book.key);
           return <div className="book" key={book.key}><h3 className="book-title">{book.title}</h3><p className="book-meta">{book.author}{book.year ? ` · ${book.year}` : ''}{book.pages ? ` · ${book.pages} pages` : ''}</p>{!!book.subjects.length && <div className="book-subject">{book.subjects.slice(0, 2).join(' · ')}</div>}<button className={`pick ${selected ? 'chosen' : ''}`} disabled={saved} onClick={() => togglePending(book)}>{saved ? 'On your list' : selected ? 'Selected ✓' : '＋ Select'}</button></div>;
-        })}</div>{pending.length > 0 && <div className="proposal"><span>{pending.length} selected · review before saving</span><button onClick={() => setApprovalOpen(true)}>Review & approve</button></div>}</div>}
-      </article>)}
+        })}</div>{pending.length > 0 && <div className="proposal"><span>{pending.length} selected · review before saving</span><button onClick={() => setApprovalOpen(true)}>Review & approve</button></div>}</section>}</div>)}
       {loading && <div className="message assistant"><div className="speaker">BOOKNOOK</div><div className="loading-dots">Searching the catalog<span> · · ·</span></div></div>}
       <div />
     </div><div className="composer-wrap"><form className="composer" onSubmit={onSubmit}><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Describe the book you’re looking for..." aria-label="Your book request" maxLength={500} /><button className="send" type="submit" disabled={!draft.trim() || loading} aria-label="Send message">↑</button></form><p className="fineprint">Suggestions come from Open Library · You approve every addition</p></div></div>
