@@ -83,5 +83,5 @@ Known limitations: query interpretation uses simple keyword rules rather than an
 
 ## Contributions
 
-- **Name:** Emily Walsh — entered prompt into codex, researched API keys
-- **Name:** Sofia Ong — brainstormed project idea with Claude, researched API keys
+- **Name:** Emily Walsh — entered prompt into codex, researched API keys, project write-up, fixed UI
+- **Name:** Sofia Ong — brainstormed project idea with Claude, researched API keys, project write-up, fixed UI
