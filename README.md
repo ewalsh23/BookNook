@@ -30,7 +30,14 @@ Example Inputs and Outputs:
 
 ```text
 You: Recommend two short mystery novels I haven't read.
-BookNook: I used your mystery preferences and found possible reads.
+BookNook: I used your mystery preferences and found 2 possible reads. Pick any you want to save; nothing is added until you approve it.
+Agent activity: search_books(...) → check_duplicates → recommendations
+You select books, choose Review & approve, then choose Approve & save.
+```
+
+```text
+You: Find me a cozy fantasy book
+BookNook: I used your fantasy preferences and found 4 possible reads. Pick any you want to save; nothing is added until you approve it.
 Agent activity: search_books(...) → check_duplicates → recommendations
 You select books, choose Review & approve, then choose Approve & save.
 ```
@@ -39,7 +46,7 @@ Catalog results vary. To demonstrate the approval safeguard, select one or more 
 
 ## Pattern and tools
 
-The agent follows a bounded ReAct loop: it plans a catalog query, calls the search tool, observes compact results, checks them against list state, and tries refined queries when more candidates are useful. It runs no more than six searches. Open **Agent activity** under a response to see the tool trace.
+The agent follows a bounded ReAct loop: it plans a catalog query, calls the search tool, observes compact results, checks them against list state, and tries refined queries when more candidates are useful. It runs no more than six searches. Open **Agent activity** under a response to see the tool trace. We chose ReAct because book discovery is iterative: a first search often returns too many already-read or off-target titles, so the agent benefits from observing results and refining its query. Bounding it at six searches keeps responses fast and prevents runaway API calls.
 
 | Tool | What it does | When used |
 | --- | --- | --- |
@@ -49,7 +56,15 @@ The agent follows a bounded ReAct loop: it plans a catalog query, calls the sear
 
 ## Context management
 
-The planner receives the current request and the browser list's compact book records. Search output is reduced to title, author, year, up to four subjects, page count, and work key; raw API responses and full descriptions are not returned to the browser. The UI does not send prior chat history. A short inferred taste summary is returned with each result; the full conversation is kept only in current page state. The reading list is not included in catalog queries.
+The `/api/chat` route receives the current request and compact records for the books on the user's list (title, author, subjects and work key, with limits on length and count). A rule-based planner builds catalog queries from the current request only; the reading list is not part of those queries. Search results are reduced to title, author, year, up to four subjects, page count and work key. Raw API responses and full descriptions are never returned to the browser. After searching, the route filters out books already on the list (by work key and normalized title) and logs each step in the tool activity. The UI does not send prior chat history, so each request is handled independently. The route returns a short inferred taste label (such as "mystery" or "humor") for display, and the full conversation is kept only in the current page state.
+
+We pass only the current request and compact list records because that's all the tools need. We omit chat history and full API responses to keep payloads small and to avoid sending unnecessary information. The full conversation is kept only in page state, since it is needed to display the chat but not to find books.
+
+### Risks identified
+- **Unintended writes:** the agent saving books the user didn't want → staged selection plus separate approval dialog.
+- **Duplicate recommendations** → duplicate check for reading listby work key and normalized title.
+- **Bad or incomplete catalog data** → work-key validation and compact field filtering.
+- **Runaway or malformed requests** → 500-character input limit and six-search cap.
 
 ## Safeguards and limitations
 
@@ -68,7 +83,13 @@ Known limitations: query interpretation uses simple keyword rules rather than an
 
 - **Input:** `Recommend two short mystery novels I haven't read.`
 - **Expected:** Tool activity appears, results are checked against browser list state, already-listed works are omitted, and suggestions appear. Nothing is saved unless books are selected and approved.
-- **Observed behavior:** The earlier CLI prototype could not reach Open Library in this environment because outbound DNS was restricted. The web route issues the live request; run locally with network access or deploy to see dynamic results. Exact counts vary by catalog response and list contents.
+- **Observed behavior:** The agent ran a catalog search (shown as "Agent activity · 1 catalog searches") and returned 2 book suggestions as selectable cards, each showing title, author, year, page count and subjects. The user can pick any of the suggestions with "Select" to add to their reading list, and the list only changes after they approve it.
+
+```text
+Agent activity · 1 catalog searches
+search_books(query="mystery", limit=10)
+check_duplicates -> 10 new, 0 already listed
+```
 
 ### Safeguard: cancel a proposed addition
 

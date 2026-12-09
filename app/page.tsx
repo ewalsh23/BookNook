@@ -7,6 +7,14 @@ type Message = { role: 'user' | 'assistant'; content: string; books?: Book[]; to
 const STORAGE_KEY = 'booknook-reading-list-v1';
 const LEGACY_STORAGE_KEY = 'pageturn-reading-list-v1';
 const prompts = ['Recommend two short mystery novels I haven’t read', 'I liked Project Hail Mary. Something shorter and funnier?', 'Find me a cozy fantasy book'];
+const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+
+function requestedCount(prompt: string): number {
+  const match = prompt.toLowerCase().match(/\b(\d+|one|two|three|four|five|six)\b(?=\s+(?:\w+\s+){0,3}(?:books?|novels?|reads?|recommendations?|suggestions?|titles?))/);
+  if (!match) return 4;
+  const n = /^\d+$/.test(match[1]) ? parseInt(match[1], 10) : NUMBER_WORDS[match[1]];
+  return Math.min(Math.max(n, 1), 6);
+}
 
 export default function Home() {
   const [draft, setDraft] = useState('');
@@ -43,11 +51,16 @@ export default function Home() {
     setDraft('');
     setMessages((old) => [...old, { role: 'user', content: prompt }]);
     setLoading(true);
+    const count = requestedCount(prompt);
     try {
-      const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, readingList }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? 'Search failed. Please try again.');
-      const books: Book[] = (result.books ?? []).slice(0, 4);
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, readingList, count }),
+      });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error ?? 'Search failed. Please try again.');
+    const books: Book[] = (result.books ?? []).slice(0, count);
       setMessages((old) => [...old, { role: 'assistant', content: books.length ? `I used your ${result.taste} preferences and found ${books.length} possible reads. Pick any you want to save; nothing is added until you approve it.` : 'I couldn’t find new matches this time. Try another genre, mood, or book you enjoyed.', books, toolLog: result.toolLog, taste: result.taste }]);
     } catch (error) {
       setMessages((old) => [...old, { role: 'assistant', content: error instanceof Error ? error.message : 'The catalog is unavailable right now.' }]);

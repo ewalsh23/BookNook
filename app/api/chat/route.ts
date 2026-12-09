@@ -11,6 +11,10 @@ function validatePrompt(value: unknown): string {
   if (typeof value !== "string" || value.trim().length < 1 || value.length > 500) throw new Error("Enter a request between 1 and 500 characters.");
   return value.trim();
 }
+function validateCount(value: unknown): number {
+  const n = typeof value === "number" ? Math.floor(value) : 4;
+  return Math.min(Math.max(n, 1), 6);
+}
 function plan(prompt: string): { queries: string[]; taste: string } {
   const p = prompt.toLowerCase();
   const genre = ["mystery", "science fiction", "sci-fi", "fantasy", "romance", "horror", "history"].find((g) => p.includes(g)) ?? "fiction";
@@ -44,6 +48,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const prompt = validatePrompt(body.prompt);
+    const count = validateCount(body.count);
     const list: Book[] = Array.isArray(body.readingList) ? body.readingList.slice(0, 200).filter((b: any) =>
       b && typeof b === "object" && typeof b.key === "string" && /^\/works\/OL\d+W$/.test(b.key) && typeof b.title === "string"
     ).map((b: any) => ({ key: b.key, title: b.title.slice(0, 300), author: typeof b.author === "string" ? b.author.slice(0, 200) : "Unknown author", subjects: Array.isArray(b.subjects) ? b.subjects.filter((s: unknown) => typeof s === "string").slice(0, 4) : [] })) : [];
@@ -61,11 +66,11 @@ export async function POST(request: Request) {
         else candidates.set(book.key, book);
       }
       toolLog.push(`check_duplicates -> ${found.length - duplicates} new, ${duplicates} already listed`);
-      if (candidates.size >= 5) break;
+      if (candidates.size >= count * 3) break;
     }
     const books = [...candidates.values()];
     if (/short|under/i.test(prompt)) books.sort((a, b) => (a.pages ?? 100000) - (b.pages ?? 100000));
-    return NextResponse.json({ books: books.slice(0, 5), taste, toolLog });
+    return NextResponse.json({ books: books.slice(0, count), taste, toolLog });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not complete the search.";
     return NextResponse.json({ error: message }, { status: 400 });
