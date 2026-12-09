@@ -97,6 +97,7 @@ button, input { font:inherit; }
   .message { max-width:88%; }
   .message.has-books { width:94%; max-width:94%; }
   .composer-wrap { padding:10px 2px 12px; }
+  .composer input { font-size:16px; }
 }
 @media(max-height:570px) and (min-width:681px) {
   .shell { padding:12px; }
