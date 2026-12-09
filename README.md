@@ -4,6 +4,7 @@ Book Nook is a book recommender agent for readers who want specific book suggest
 
 The interface follows the supplied chatbot reference: centered chat card, scrollable message area, New Chat control, and composer at the bottom. The agent uses a bounded ReAct pattern with a lightweight rule-based planner, so it needs no model key. It works best when prompts name a genre, mood, length, or example book.
 
+We are hosting it on Vercel, https://book-recommender-pearl.vercel.app/. 
 
 # Project Write-Up
 
