@@ -28,8 +28,8 @@ button, input { font:inherit; }
 .list-count,.new-chat { min-height:36px; border:1px solid #d9d9d4; border-radius:999px; background:#fdfdfb; color:var(--darkerpink); padding:8px 13px; font-size:11px; cursor:pointer; transition:background .16s,border-color .16s,transform .16s; }
 .list-count:hover,.new-chat:hover { background:var(--lightpink); border-color:var(--lightpink); transform:translateY(-1px); }
 .main { flex:1; min-height:0; display:flex; flex-direction:column; }
-.feed { flex:1; overflow:auto; padding:10px 2px; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth; }
-.welcome { margin:auto; max-width:590px; text-align:center; padding:12px 0 18px; }
+.feed { flex:1; overflow:auto; padding:10px 2px; display:flex; flex-direction:colßumn; gap:12px; scroll-behavior:smooth; }
+.welcome { margin:auto; max-width:590px; text-align:center; padding:12px 0 18px; transform:translateY(12px); }
 .welcome-art { width:55px; height:48px; display:grid; place-items:center; margin:0 auto 10px; }
 .welcome-art svg { width:55px; stroke:var(--darkerpink); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .welcome h2 { font:500 clamp(25px,3.5vw,33px) 'Kiwi Maru',serif; letter-spacing:-.7px; margin:0 0 7px; }
