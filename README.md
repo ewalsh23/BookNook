@@ -1,10 +1,11 @@
 # BookNook Reading Recommender
 
-A chat interface for readers who want tailored book suggestions and a reading-list manager. Ask for recommendations in natural language, such as “I liked Project Hail Mary; I want something shorter and funnier.” BookNook searches the Open Library catalog, filters books already on your list, and proposes candidates. You select and approve books before anything is saved.
+A book recommender chat interface for readers who want specific book suggestions and a reading list they can manage right on the website. Ask for recommendations in natural language, such as “I liked Project Hail Mary; I want something shorter and funnier.” BookNook searches the Open Library catalog, filters books already on your list, and proposes candidates. You select and approve books before anything is saved.
 
 The interface follows the supplied chatbot reference: centered chat card, scrollable message area, New Chat control, and composer at the bottom. The agent uses a bounded ReAct pattern with a lightweight rule-based planner, so it needs no model key. It works best when prompts name a genre, mood, length, or example book.
 
-## Run locally
+## Setup
+### Run locally
 
 Requirements: Node.js 22.x and npm, plus internet access for Open Library.
 
@@ -17,18 +18,18 @@ Open http://localhost:3000. No API keys or model settings are required. To creat
 
 The original command-line prototype is available with Python 3.10+ via `python3 reading_agent.py`. The deployed web app uses the Next.js implementation described below.
 
-## Deploy to Vercel
+### Deploy to Vercel
 
-1. Push this repository to GitHub, GitLab, or Bitbucket.
+1. Push this repository to GitHub.
 2. In Vercel, choose **Add New → Project** and import the repository.
 3. Keep the project root at the repository root. Vercel detects Next.js; no environment variables are required.
 4. Deploy. Open Library is called from a server-side route.
 
 The web reading list is stored in browser `localStorage`, scoped to that browser. This keeps it durable across Vercel deployments without relying on Vercel's ephemeral function filesystem. It is not synced between devices or browsers. The Python prototype uses `reading_list.json` locally.
 
-## Use
+## Usage
 
-Type a recommendation request in the bottom chat box. Use **My list** to see or remove saved books and **New chat** to clear the conversation while keeping the list.
+Type a recommendation request in the chat box. Click on **My list** to see or remove saved books and **New chat** to clear the conversation while keeping the list.
 
 Example:
 
@@ -80,10 +81,7 @@ Known limitations: query interpretation uses simple keyword rules rather than an
 - **Expected:** No book is added to browser storage. Saving requires the distinct **Approve & save** action.
 - **Observed behavior:** The save handler is only connected to **Approve & save**; Cancel clears the staged selection without writing to localStorage.
 
-## Contributions 
-## Submission notes
+## Contributions
 
-Push this repository to your Git host and grant instructor access. If this is a team of two, replace these placeholders with both contributors:
-
-- **Name:** Emily Walsh — entered prompt into codex, researched API keys
-- **Name:** Sofia Ong — brainstormed project idea with Claude, researched API keys
+- **Name:** Emily Walsh — entered prompt into codex, researched API keys, project write-up, fixed UI
+- **Name:** Sofia Ong — brainstormed project idea with Claude, researched API keys, project write-up, fixed UI
